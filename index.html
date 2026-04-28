@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SK Election 2026 | Barangay Bayanan</title>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --accent: #e65100;
+            --gold: #f57c00;
+            --bg: #f0f1f5;
+            --white: #ffffff;
+            --gray: #616161;
+            --gray-light: #9e9e9e;
+            --success: #2e7d32;
+            --danger: #c62828;
+            --border: #e0e0e0;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --radius: 10px;
+            --transition: all 0.25s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            color: #212121;
+            line-height: 1.6;
+        }
+
+        /* Top bar */
+        .top-bar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: none;
+            border: 1px solid var(--border);
+            padding: 7px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #555;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .back-btn:hover { background: #f5f5f5; }
+        .back-btn:disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+
+        .brand {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        .lang-toggle {
+            display: flex;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            font-size: 0.78rem;
+        }
+
+        .lang-opt {
+            padding: 6px 14px;
+            cursor: pointer;
+            font-weight: 500;
+            background: white;
+            border: none;
+            font-family: inherit;
+            color: #666;
+            transition: var(--transition);
+        }
+
+        .lang-opt.active { background: var(--primary); color: white; }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: white;
+            padding: 28px 20px;
+            text-align: center;
+        }
+
+        .header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 2px; }
+        .header .sub { font-size: 0.82rem; opacity: 0.85; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            margin-top: 8px;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .container { max-width: 860px; margin: 0 auto; padding: 20px; }
+
+        /* Screen */
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 28px 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .card-center { text-align: center; margin-bottom: 24px; }
+        .card-center h2 { font-size: 1.35rem; color: var(--primary); font-weight: 700; margin-bottom: 4px; }
+        .card-center .muted { color: var(--gray-light); font-size: 0.82rem; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 24px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #0d1b6e; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(26,35,126,0.3); }
+
+        .btn-accent { background: var(--accent); color: white; }
+        .btn-accent:hover { background: #bf4a00; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(230,81,0,0.3); }
+
+        .btn-outline { background: transparent; border: 1.5px solid #bdbdbd; color: #555; }
+        .btn-outline:hover { background: #f5f5f5; }
+
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #1b5e20; }
+
+        .btn-danger { background: white; border: 1.5px solid var(--danger); color: var(--danger); }
+        .btn-danger:hover { background: #ffebee; }
+
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+
+        /* Candidates */
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .candidate-card {
+            background: #fafafa;
+            border: 2px solid #e8e8e8;
+            border-radius: var(--radius);
+            padding: 20px 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            user-select: none;
+            text-align: center;
+        }
+
+        .candidate-card:hover { border-color: #bdbdbd; box-shadow: 0 2px 10px rgba(0,0,0,0.06); background: #fff; }
+
+        .candidate-card.selected { border-color: var(--success); background: #f1f8e9; }
+        .candidate-card.selected::after {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            border-radius: var(--radius);
+            border: 3px solid var(--success);
+            pointer-events: none;
+        }
+
+        .check-circle {
+            display: none;
+            position: absolute;
+            top: 10px; right: 10px;
+            background: var(--success);
+            color: white;
+            width: 26px; height: 26px;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .candidate-card.selected .check-circle { display: flex; }
+
+        .initials-circle {
+            width: 60px; height: 60px;
+            background: #d5d8e8;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #3e4e88;
+            font-weight: 700;
+        }
+
+        .candidate-name { font-weight: 700; font-size: 1rem; color: #333; margin-bottom: 2px; }
+        .candidate-party { font-size: 0.72rem; color: #888; margin-bottom: 10px; }
+
+        .candidate-bio {
+            font-size: 0.8rem; color: #666; line-height: 1.5; margin-bottom: 10px;
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+        }
+
+        .btn-platform {
+            background: none; border: 1px solid #d0d0d0; padding: 8px 14px;
+            border-radius: 18px; cursor: pointer; font-size: 0.76rem; color: #555;
+            font-weight: 500; transition: var(--transition); width: 100%; font-family: inherit;
+        }
+        .btn-platform:hover { background: #f0f0f0; border-color: #aaa; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-overlay.show { display: flex; }
+
+        .modal-box {
+            background: white; border-radius: var(--radius); padding: 24px;
+            max-width: 540px; width: 100%; max-height: 80vh; overflow-y: auto;
+            box-shadow: 0 16px 48px rgba(0,0,0,0.2); animation: modalIn 0.25s ease;
+        }
+
+        @keyframes modalIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-top {
+            display: flex; align-items: center; gap: 14px;
+            margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #eee;
+        }
+        .modal-initials {
+            width: 52px; height: 52px; background: #d5d8e8; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; color: #3e4e88; font-weight: 700; flex-shrink: 0;
+        }
+        .modal-top h3 { font-size: 1.05rem; color: #222; margin-bottom: 2px; }
+        .modal-top .party-label { font-size: 0.72rem; color: #888; }
+
+        .modal-body h4 { color: var(--accent); margin-bottom: 8px; font-size: 0.9rem; }
+        .modal-body p { color: #555; line-height: 1.7; margin-bottom: 14px; font-size: 0.88rem; }
+        .modal-body .platform-list {
+            background: #fff8e1; padding: 14px 16px; border-radius: 6px;
+            border-left: 3px solid var(--gold); margin-bottom: 14px; list-style: none;
+        }
+        .modal-body .platform-list li { padding: 5px 0; font-size: 0.84rem; color: #444; line-height: 1.5; }
+        .modal-body .conclusion { font-style: italic; color: #666; font-size: 0.84rem; }
+
+        .btn-close-modal {
+            background: #eee; border: none; padding: 10px 20px; border-radius: 20px;
+            cursor: pointer; font-weight: 600; font-size: 0.82rem; font-family: inherit;
+            float: right; margin-top: 8px; transition: var(--transition);
+        }
+        .btn-close-modal:hover { background: #ddd; }
+
+        /* Review */
+        .review-item {
+            background: #f9f9f9; padding: 14px 18px; border-radius: 8px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .review-item .rv-name { font-weight: 600; }
+        .review-item .rv-party { font-size: 0.78rem; color: #888; }
+
+        /* Results */
+        .result-row { margin-bottom: 16px; }
+        .result-info { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.85rem; font-weight: 500; }
+        .bar-bg { height: 30px; background: #e0e0e0; border-radius: 15px; overflow: hidden; }
+        .bar-fill {
+            height: 100%; border-radius: 15px; transition: width 0.8s ease;
+            display: flex; align-items: center; justify-content: flex-end;
+            padding-right: 10px; color: white; font-weight: 600; font-size: 0.78rem; min-width: 42px;
+        }
+        .bar-gold { background: linear-gradient(90deg, #f57c00, #ff9800); }
+
+        /* Step dots */
+        .step-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 20px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background: #d0d0d0; }
+        .dot.active { background: var(--accent); }
+        .dot.done { background: var(--success); }
+
+        /* Toast */
+        .toast {
+            position: fixed; top: 20px; right: 20px; background: white;
+            padding: 14px 20px; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            z-index: 2000; display: none; max-width: 360px;
+            border-left: 4px solid var(--success); font-size: 0.85rem; font-weight: 500;
+        }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.show { display: block; animation: slideIn 0.4s ease; }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0); }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .footer-note { text-align: center; font-size: 0.68rem; color: #bdbdbd; margin-top: 20px; }
+
+        @media (max-width: 600px) {
+            .card { padding: 20px 14px; }
+            .candidates-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top bar -->
+    <nav class="top-bar">
+        <button class="back-btn" id="backBtn" onclick="goBack()" disabled>
+            <span>&#8592;</span> <span data-lang="back">Bumalik</span>
+        </button>
+        <span class="brand">SK Election 2026</span>
+        <div class="lang-toggle">
+            <button class="lang-opt active" id="langFilBtn" onclick="setLang('fil')">Filipino</button>
+            <button class="lang-opt" id="langEngBtn" onclick="setLang('eng')">English</button>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="header">
+        <h1 data-lang="title">Halalang Pangkabataan 2026</h1>
+        <p class="sub">Sangguniang Kabataan &middot; Barangay Bayanan</p>
+        <span class="badge">ELECTION 2026</span>
+    </header>
+
+    <!-- Platform Modal -->
+    <div class="modal-overlay" id="platformModal">
+        <div class="modal-box">
+            <div class="modal-top">
+                <div class="modal-initials" id="modalInitials">MC</div>
+                <div>
+                    <h3 id="modalName">Mark Anthony Cruz</h3>
+                    <span class="party-label" id="modalParty">KABATAAN PARTY</span>
+                </div>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <button class="btn-close-modal" onclick="closeModal()" data-lang="close">Isara</button>
+            <div style="clear:both;"></div>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- BALLOT -->
+        <div class="screen active" id="ballotScreen">
+            <div class="step-dots">
+                <span class="dot active"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+
+            <div class="card">
+                <div class="card-center">
+                    <h2 data-lang="ballotTitle">Opisyal na Balota</h2>
+                    <p class="muted" data-lang="ballotSub">Pumili ng isang kandidato para sa posisyon ng SK Chairperson</p>
+                </div>
+
+                <div style="font-weight:700;color:var(--primary);margin-bottom:4px;">
+                    SK Chairperson
+                    <span style="font-size:0.7rem;background:#fff3e0;color:var(--accent);padding:2px 10px;border-radius:12px;margin-left:6px;font-weight:500;" data-lang="pickOne">Pumili ng 1</span>
+                </div>
+
+                <div class="candidates-grid" id="candidatesContainer"></div>
+
+                <div style="display:flex;gap:10px;margin-top:20px;">
+                    <button class="btn btn-danger" onclick="resetVote()" style="flex:1;" data-lang="reset">I-reset</button>
+                    <button class="btn btn-accent" onclick="review()" style="flex:2;" id="reviewBtn" disabled data-lang="review">Suriin ang Boto</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- REVIEW -->
+        <div class="screen" id="reviewScreen">
+            <div class="step-dots">
+                <span class="dot done"></span>
+                <span class="dot active"></span>
+                <span class="dot"></span>
+            </div>
+
+            <div class="card">
+                <div class="card-center">
+                    <h2 data-lang="reviewTitle">Kumpirmasyon ng Boto</h2>
+                    <p class="muted" data-lang="reviewSub">Pakiusap suriin ang iyong napili bago isumite</p>
+                </div>
+
+                <div id="reviewContent" style="margin-bottom:20px;"></div>
+
+                <div style="background:#fff8e1;padding:14px;border-radius:6px;text-align:center;margin-bottom:20px;font-size:0.84rem;">
+                    <span data-lang="warning">Kapag naisumite na, hindi na ito maaaring baguhin.</span>
+                </div>
+
+                <div style="display:flex;gap:10px;">
+                    <button class="btn btn-outline" onclick="goBack()" style="flex:1;" data-lang="backBtn">Bumalik</button>
+                    <button class="btn btn-success" onclick="submit()" style="flex:2;" data-lang="submit">Isumite ang Boto</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUCCESS -->
+        <div class="screen" id="successScreen">
+            <div class="card" style="text-align:center;max-width:480px;margin:30px auto;">
+                <h2 style="color:var(--success);margin-bottom:6px;" data-lang="successTitle">Tagumpay na Naisumite</h2>
+                <p style="color:#777;margin-bottom:20px;" data-lang="thanks">Maraming salamat sa iyong pagboto.</p>
+                <div style="background:#e8f5e9;padding:18px;border-radius:10px;display:inline-block;margin-bottom:20px;">
+                    <p style="font-weight:600;color:var(--success);">Receipt ID: <span id="receiptId">---</span></p>
+                </div>
+                <br>
+                <button class="btn btn-primary" onclick="viewResults()" data-lang="seeResults">Tingnan ang Resulta</button>
+            </div>
+        </div>
+
+        <!-- RESULTS -->
+        <div class="screen" id="resultsScreen">
+            <div class="card">
+                <div class="card-center">
+                    <h2 data-lang="resultsTitle">Resulta ng Halalan</h2>
+                    <p class="muted">SK Election 2026 &middot; Barangay Bayanan</p>
+                    <p style="font-size:0.78rem;color:#999;" id="totalVotersDisplay">Kabuuang bumoto: 0</p>
+                </div>
+                <div id="resultsContent"></div>
+                <div style="text-align:center;margin-top:20px;">
+                    <button class="btn btn-outline" onclick="resetAll()" data-lang="voteAgain">Bumoto Muli</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-note">Republic of the Philippines &middot; COMELEC &middot; Sangguniang Kabataan &middot; Barangay Bayanan &middot; 2026</div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let lang = 'fil';
+        let historyStack = ['ballotScreen'];
+        let selected = null;
+        let db = JSON.parse(localStorage.getItem('sk2026votes') || '{"votes":{},"total":0}');
+
+        const candidates = [
+            {
+                id: 'c1',
+                name: 'Mark Anthony Cruz',
+                party: 'SK CANDIDATE',
+                initials: 'MC',
+                bioFil: 'Graduating student ng Political Science, aktibong lider. Nakatuon sa Edukasyon, Kabuhayan, at Sports Development.',
+                bioEng: 'Graduating Political Science student, active leader. Focused on Education, Livelihood, and Sports Development.',
+                platformFil: {
+                    title: 'Plataporma ni Mark Anthony Cruz',
+                    desc: 'Si Mark Anthony Cruz ay isang graduating student ng Political Science at naging aktibong lider sa kanilang paaralan. Dahil sa kanyang malawak na karanasan, alam niya ang tamang proseso at sistema ng pamamahala.',
+                    highlights: [
+                        'Scholarship programs para sa mahihirap na kabataan',
+                        'Skills training para sa mga walang trabaho',
+                        'Pagpapatayo ng pasilidad para sa sports development',
+                        'May malinaw na plano at konkretong hakbang para maisakatuparan'
+                    ],
+                    conclusion: 'Tunay na karapat-dapat siyang pagkatiwalaan at maging boses ng bayan.'
+                },
+                platformEng: {
+                    title: 'Platform of Mark Anthony Cruz',
+                    desc: 'Mark Anthony Cruz is a graduating Political Science student and an active leader in school. With his experience, he understands proper governance processes.',
+                    highlights: [
+                        'Scholarship programs for underprivileged youth',
+                        'Skills training for the unemployed',
+                        'Construction of sports development facilities',
+                        'Clear plan with concrete steps for implementation'
+                    ],
+                    conclusion: 'He is truly deserving of trust and worthy to be the voice of the people.'
+                }
+            },
+            {
+                id: 'c2',
+                name: 'Jenny Rose Reyes',
+                party: 'SK CANDIDATE',
+                initials: 'JR',
+                bioFil: 'Masayahin at palakaibigan. Gusto ng maraming palaro, paligsahan, at proyekto para sa kalikasan.',
+                bioEng: 'Cheerful and friendly. Wants more games, contests, and environmental projects.',
+                platformFil: {
+                    title: 'Plataporma ni Jenny Rose Reyes',
+                    desc: 'Si Jenny Rose Reyes ay kilala bilang masayahin at palakaibigan sa barangay. Gusto niyang magkaroon ng maraming palaro at paligsahan para maging masigla muli ang lugar. Nangangako rin siya ng giveaway at simpleng tulong tuwing may okasyon.',
+                    highlights: [
+                        'Regular na palaro at paligsahan para sa kabataan',
+                        'Pamimigay ng giveaway tuwing okasyon',
+                        'Clean-up drive at greening projects'
+                    ],
+                    conclusion: 'Gayunpaman, kulang sa detalye ang kanyang mga plano at hindi malinaw kung saan kukuha ng pondo. Mas nakikita siya sa pakikisama kaysa seryosong paggawa ng programa.'
+                },
+                platformEng: {
+                    title: 'Platform of Jenny Rose Reyes',
+                    desc: 'Jenny Rose Reyes is known for being cheerful and friendly. She wants to organize games and contests to bring life back to the community. She also promises giveaways and assistance during occasions.',
+                    highlights: [
+                        'Regular games and contests for the youth',
+                        'Giveaways during special occasions',
+                        'Clean-up drives and greening projects'
+                    ],
+                    conclusion: 'However, her plans lack detail and funding sources are unclear. She is seen more for sociability than serious program development.'
+                }
+            },
+            {
+                id: 'c3',
+                name: 'Michael "Migz" Tan',
+                party: 'SK CANDIDATE',
+                initials: 'MT',
+                bioFil: 'Tumatakbo dahil gusto makatulong. Layunin ang disiplina, kaayusan, at seminar para sa kabataan.',
+                bioEng: 'Running to help. Aims for discipline, order, and seminars for the youth.',
+                platformFil: {
+                    title: 'Plataporma ni Michael "Migz" Tan',
+                    desc: 'Si Michael "Migz" Tan ay tumatakbo dahil gusto niyang makatulong at magsilbi sa kapwa. Ang layunin niya ay magkaroon ng disiplina at kaayusan sa barangay. Nais niyang magkaroon ng seminar tungkol sa kalusugan at tamang pag-uugali.',
+                    highlights: [
+                        'Seminar tungkol sa kalusugan at tamang pag-uugali',
+                        'Pakikinig sa hinaing at suhestiyon ng lahat'
+                    ],
+                    conclusion: 'Pero hanggang sa simpleng pangako lamang ang kanyang sinasabi at walang konkretong hakbang na inihanda. Kailangan pa niyang pagbutihin ang kaalaman tungkol sa tunay na gawain ng SK council.'
+                },
+                platformEng: {
+                    title: 'Platform of Michael "Migz" Tan',
+                    desc: 'Michael "Migz" Tan is running because he wants to help and serve. His goal is to bring discipline and order to the barangay. He wants to hold seminars on health and proper conduct.',
+                    highlights: [
+                        'Seminars on health and proper behavior',
+                        'Listening to concerns and suggestions'
+                    ],
+                    conclusion: 'However, he only offers simple promises without concrete steps. He still needs to improve his knowledge of the actual SK council functions.'
+                }
+            }
+        ];
+
+        const t = {
+            fil: {
+                back: 'Bumalik',
+                title: 'Halalang Pangkabataan 2026',
+                ballotTitle: 'Opisyal na Balota',
+                ballotSub: 'Pumili ng isang kandidato para sa ating SK 2026',
+                pickOne: 'Pumili ng 1',
+                reset: 'I-reset',
+                review: 'Suriin ang Boto',
+                reviewTitle: 'Kumpirmasyon ng Boto',
+                reviewSub: 'Pakiusap suriin ang iyong napili bago isubmite',
+                warning: 'Kapag naisubmite na, hindi na ito maaaring baguhin.',
+                backBtn: 'Bumalik',
+                submit: 'Isubmite ang Boto',
+                successTitle: 'Tagumpay na Naisubmite',
+                thanks: 'Maraming salamat sa iyong pagboto.',
+                seeResults: 'Tingnan ang Resulta',
+                resultsTitle: 'Resulta ng Halalan',
+                voteAgain: 'Bumoto Muli',
+                viewPlatform: 'Tingnan ang Plataporma',
+                close: 'Isara',
+                selectFirst: 'Pumili muna ng kandidato.',
+                voteSuccess: 'Matagumpay na naisubmite ang boto!',
+                totalVoters: 'Kabuuang bumoto',
+                votes: 'boto',
+            },
+            eng: {
+                back: 'Back',
+                title: 'Youth Election 2026',
+                ballotTitle: 'Official Ballot',
+                ballotSub: 'Select one candidate for SK Chairperson',
+                pickOne: 'Select 1',
+                reset: 'Reset',
+                review: 'Review Vote',
+                reviewTitle: 'Confirm Your Vote',
+                reviewSub: 'Please review your selection before submitting',
+                warning: 'Once submitted, your vote cannot be changed.',
+                backBtn: 'Go Back',
+                submit: 'Submit Vote',
+                successTitle: 'Successfully Submitted',
+                thanks: 'Thank you for voting.',
+                seeResults: 'View Results',
+                resultsTitle: 'Election Results',
+                voteAgain: 'Vote Again',
+                viewPlatform: 'View Platform',
+                close: 'Close',
+                selectFirst: 'Please select a candidate first.',
+                voteSuccess: 'Vote successfully submitted!',
+                totalVoters: 'Total voters',
+                votes: 'votes',
+            }
+        };
+
+        function setLang(l) {
+            lang = l;
+            document.getElementById('langFilBtn').classList.toggle('active', l === 'fil');
+            document.getElementById('langEngBtn').classList.toggle('active', l === 'eng');
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                if (t[lang][el.getAttribute('data-lang')]) el.textContent = t[lang][el.getAttribute('data-lang')];
+            });
+            renderCandidates();
+            updateUI();
+        }
+
+        function navTo(screenId) {
+            historyStack.push(screenId);
+            showScreen(screenId);
+            updateNav();
+        }
+
+        function goBack() {
+            if (historyStack.length <= 1) return;
+            historyStack.pop();
+            const prev = historyStack[historyStack.length - 1];
+            showScreen(prev);
+            updateNav();
+            if (prev === 'ballotScreen') updateUI();
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateNav() {
+            document.getElementById('backBtn').disabled = historyStack.length <= 1;
+        }
+
+        function toast(msg, err) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.className = 'toast ' + (err ? 'error' : '') + ' show';
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.remove('show'), 3000);
+        }
+
+        function renderCandidates() {
+            document.getElementById('candidatesContainer').innerHTML = candidates.map(c => `
+                <div class="candidate-card" id="card-${c.id}" onclick="select('${c.id}')">
+                    <div class="check-circle">&#10003;</div>
+                    <div class="initials-circle">${c.initials}</div>
+                    <div class="candidate-name">${c.name}</div>
+                    <div class="candidate-party">${c.party}</div>
+                    <div class="candidate-bio">${lang === 'fil' ? c.bioFil : c.bioEng}</div>
+                    <button class="btn-platform" onclick="event.stopPropagation();showPlatform('${c.id}')">
+                        ${t[lang].viewPlatform}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function select(candidateId) {
+            selected = candidateId;
+            updateUI();
+        }
+
+        function updateUI() {
+            document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('selected'));
+            if (selected) {
+                const card = document.getElementById(`card-${selected}`);
+                if (card) card.classList.add('selected');
+            }
+            const btn = document.getElementById('reviewBtn');
+            if (selected) {
+                btn.disabled = false;
+                btn.textContent = t[lang].review;
+            } else {
+                btn.disabled = true;
+            }
+        }
+
+        function resetVote() {
+            selected = null;
+            updateUI();
+        }
+
+        function showPlatform(candidateId) {
+            const c = candidates.find(x => x.id === candidateId);
+            if (!c) return;
+            document.getElementById('modalInitials').textContent = c.initials;
+            document.getElementById('modalName').textContent = c.name;
+            document.getElementById('modalParty').textContent = c.party;
+            const p = lang === 'fil' ? c.platformFil : c.platformEng;
+            document.getElementById('modalBody').innerHTML = `
+                <h4>${p.title}</h4>
+                <p>${p.desc}</p>
+                <ul class="platform-list">${p.highlights.map(h => `<li>${h}</li>`).join('')}</ul>
+                <p class="conclusion">${p.conclusion}</p>
+            `;
+            document.getElementById('platformModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('platformModal').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('platformModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        function review() {
+            if (!selected) return toast(t[lang].selectFirst, true);
+            const c = candidates.find(x => x.id === selected);
+            document.getElementById('reviewContent').innerHTML = `
+                <div style="font-weight:700;color:var(--primary);margin-bottom:8px;">SK Chairperson</div>
+                <div class="review-item">
+                    <span class="rv-name">${c.name}</span>
+                    <span class="rv-party">${c.party}</span>
+                </div>
+            `;
+            navTo('reviewScreen');
+        }
+
+        function submit() {
+            if (!db.votes[selected]) db.votes[selected] = 0;
+            db.votes[selected]++;
+            db.total++;
+            localStorage.setItem('sk2026votes', JSON.stringify(db));
+
+            document.getElementById('receiptId').textContent = 'SK26-' + Date.now().toString(36).toUpperCase().slice(-6);
+            historyStack = ['successScreen'];
+            showScreen('successScreen');
+            updateNav();
+            toast(t[lang].voteSuccess);
+        }
+
+        function viewResults() {
+            navTo('resultsScreen');
+            renderResults();
+        }
+
+        function renderResults() {
+            const total = db.total || 1;
+            document.getElementById('totalVotersDisplay').textContent = t[lang].totalVoters + ': ' + db.total;
+            let html = '<div style="font-weight:700;color:var(--primary);margin-bottom:14px;">SK Chairperson</div>';
+            candidates.forEach(c => {
+                const v = db.votes[c.id] || 0;
+                const pct = ((v / total) * 100).toFixed(1);
+                html += `
+                    <div class="result-row">
+                        <div class="result-info">
+                            <span>${c.name} (${c.party})</span>
+                            <span>${v} ${t[lang].votes} (${pct}%)</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill bar-gold" style="width:${Math.max(pct,2)}%;">${pct >= 5 ? pct + '%' : ''}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('resultsContent').innerHTML = html;
+        }
+
+        function resetAll() {
+            selected = null;
+            historyStack = ['ballotScreen'];
+            showScreen('ballotScreen');
+            updateNav();
+            updateUI();
+        }
+
+        // Init
+        setLang('fil');
+        updateNav();
+    </script>
+</body>
+</html>
